@@ -17,11 +17,17 @@ const whileSeen = (node, frame) => { let on = false, id = 0; const loop = t => {
 {
   const hero = $('.hero'), pin = $('.hero-pin'), face = createPortrait({ canvas: $('#portrait'), src: 'img/portrait.png', still });
   const words = []; document.querySelectorAll('.lead p').forEach(p => { const parts = p.textContent.split(' '); p.replaceChildren(...parts.flatMap(w => { const n = el('span', { textContent: w }); words.push(n); return [n, ' ']; })); });
-  const lead = $('.lead');
+  const about = $('#about'), nums = [PROJECTS.filter(p => !p.upcoming).length, PROJECTS.filter(p => p.upcoming).length, CERTIFICATES.length, 1], cells = [...document.querySelectorAll('.facts b')]; let counted = false;
+  cells.forEach((b, i) => b.textContent = nums[i]);
+  const stats = go => { if (!go || counted) return; counted = true; if (!calm) cells.forEach((b, i) => { let n = 0; b.textContent = 0; const id = setInterval(() => { b.textContent = Math.min(++n, nums[i]); if (n >= nums[i]) clearInterval(id); }, 190); }); };
   const onScroll = () => {
     const p = calm ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (hero.offsetHeight - innerHeight || 1)));
-    pin.style.setProperty('--p', p.toFixed(3)); face.progress(p);
-    const lit = calm ? 1 : (innerHeight * .8 - lead.getBoundingClientRect().top) / (innerHeight * .5);
+    // First the letters scatter, then the next section comes forward from inside the face, held in place until it has arrived.
+    const run = hero.offsetHeight - innerHeight, q = calm ? 1 : Math.min(1, Math.max(0, (p - .36) / .4)), ease = 1 - (1 - q) ** 3;
+    pin.style.setProperty('--p', p.toFixed(3)); face.progress(Math.min(1, p / .7));
+    about.style.transform = calm || p >= 1 ? '' : `translateY(${(p - 1) * run}px) scale(${.35 + .65 * ease})`; about.style.opacity = calm ? '' : Math.min(1, q * 1.6);
+    about.style.visibility = q > 0 ? '' : 'hidden'; stats(q >= 1);
+    const lit = calm ? 1 : (p - .5) / .34;
     words.forEach((w, i) => { const o = i / words.length < lit ? '1' : '.16'; if (w.style.opacity !== o) w.style.opacity = o; });
   };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
