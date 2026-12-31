@@ -88,8 +88,8 @@ dt{color:var(--dim)}dd b{display:block;font-weight:600}
 footer{position:relative;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:110px var(--pad) 60px}
 #rings{position:absolute;inset:0;width:100%;height:100%}footer>:not(canvas){position:relative}
 footer h2{font-size:clamp(42px,8.6vw,138px);line-height:.92;font-weight:820;font-stretch:125%;letter-spacing:-.06em;max-width:8.4em;text-wrap:balance}
-.dot{display:grid;place-items:center;width:176px;aspect-ratio:1;border-radius:50%;background:var(--gold);color:#17130a;text-decoration:none;font-weight:560;font-size:19px;transition:transform .3s}
-.orbit{position:relative;display:grid;place-items:center;width:280px;height:280px;margin:14px 0 8px}.orbit svg{position:absolute;inset:0;animation:turn 16s linear infinite}.orbit text{font:600 15px "JetBrains Mono",monospace;fill:var(--gold)}@keyframes turn{to{transform:rotate(1turn)}}.calm .orbit svg{animation-duration:50s}
+.dot{position:relative;display:grid;place-items:center;width:176px;aspect-ratio:1;border-radius:50%;background:var(--gold);color:#17130a;text-decoration:none;font-weight:560;font-size:19px;transition:transform .3s}
+.orbit{position:relative;display:grid;place-items:center;width:280px;height:280px;margin:14px 0 8px}.orbit svg{position:absolute;inset:0;pointer-events:none;animation:turn 16s linear infinite}.orbit text{font:600 15px "JetBrains Mono",monospace;fill:var(--gold)}@keyframes turn{to{transform:rotate(1turn)}}.calm .orbit svg{animation-duration:50s}
 .modes{position:absolute!important;right:var(--pad);top:76px;z-index:3;display:flex;flex-direction:column;align-items:flex-end}
 .lite-switch{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.lite-switch i{width:40px;height:22px;border-radius:11px;background:#4a4843;position:relative;transition:background .2s}.lite-switch i::after{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--ink);transition:transform .2s}
 .lite-switch[aria-checked=true] i{background:var(--gold)}.lite-switch[aria-checked=true] i::after{transform:translateX(18px)}.lite-switch:hover{color:var(--gold)}
@@ -147,8 +147,20 @@ footer .modes{top:auto;bottom:12px;flex-direction:row;gap:22px;padding:0 14px;ri
 .globe-title{place-content:center start;text-align:left;padding:0 var(--pad)}.globe-title h2{font-size:clamp(26px,2.9vw,46px);max-width:7em}
 @media(max-width:1000px){.globe-title{place-content:start center;text-align:center;padding-top:92px}.globe-title h2{max-width:15em}}
 
+/* Contact options, opened from "Get in touch" */
+footer>:is(h2,.orbit,.mail,.more){transition:opacity .35s,transform .5s,filter .5s,visibility 0s}
+footer.open>:is(h2,.orbit,.mail,.more){opacity:0;visibility:hidden;transform:scale(.94);filter:blur(12px);transition:opacity .35s,transform .5s,filter .5s,visibility 0s .5s}
+footer>.reach{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:26px;padding:84px var(--pad) 72px;opacity:0;visibility:hidden;transition:opacity .3s,visibility 0s .3s}
+footer.open>.reach{animation:arm .5s;opacity:1;visibility:visible;transition:opacity .5s .3s,visibility 0s}
+.reach ul{width:min(620px,100vw - 2*var(--pad))}.reach li{border-top:1px solid #efeee938}.reach li:last-child{border-bottom:1px solid #efeee938}
+.reach li>*{display:flex;justify-content:space-between;align-items:baseline;gap:18px;width:100%;padding:17px 4px;text-align:left;text-decoration:none;transition:color .2s,padding .25s}.reach li>*:hover{color:var(--gold);padding-left:14px}
+.reach b{font-size:clamp(23px,2.7vw,34px);line-height:1.15;font-weight:640;letter-spacing:-.025em;white-space:nowrap}.reach span{font-size:16px;color:#c9c7c0;text-align:right}
+@keyframes arm{from,to{pointer-events:none}} /* a double click must not land on an option */
+#reach-close{min-height:48px;padding:0 28px;border-radius:24px;background:var(--gold);color:#17130a;font-weight:560;font-size:17px}#reach-close:hover{background:var(--ink)}
+
 /* Lite mode: a still picture for the portrait, the project cards in place of the globe, and sections that are only laid out when they come near */
 .lite #portrait{inset:auto auto 0 50%;width:auto;height:min(90svh,66vw);max-width:none;transform:translateX(-50%)}
 .lite .cue{display:none}.lite *,.lite *::before,.lite *::after{animation:none!important}.lite .sheet button,.lite img{box-shadow:none!important}
 .lite section:not(.hero,.about,#projects){content-visibility:auto;contain-intrinsic-size:auto 900px}
 @media(max-width:760px){.lite #portrait{height:min(62svh,105vw);bottom:auto;top:max(76px,calc(70svh - min(62svh,105vw)))}}
+.lite footer.open>:is(h2,.orbit,.mail,.more){filter:none}

@@ -121,9 +121,10 @@ if (globe) { stage.dataset.view = 'globe'; $('#open').onclick = () => toGrid(tru
 $('#cv-open').onclick = e => openViewer([{ title: 'Curriculum vitae', kind: 'Avinash Pandey', img: 'img/cv.webp', page: true }], 0, e.currentTarget);
 CERTIFICATES.forEach((c, i) => { const b = el('button', { type: 'button' }, el('img', { src: c.img, alt: '', loading: 'lazy' }), el('b', { textContent: c.title }), el('span', { textContent: c.kind }), el('span', { textContent: c.when })); b.onclick = () => openViewer(CERTIFICATES, i, b); $('#certs').append(el('li', {}, b)); });
 
-/* Rings of text that keep turning on the last page. Moving the pointer or scrolling speeds them up. */
+/* Rings of text that keep turning on the last page. Moving the pointer or scrolling speeds them up.
+   "Get in touch" opens the contact options, and the letters melt into soft blurred lines behind them. */
 {
-  const c = $('#rings'), foot = $('footer'); let x, W, H, d, rings = [], a = 0, boost = 0, last = 0, sy = scrollY;
+  const c = $('#rings'), foot = $('footer'); let x, W, H, d, rings = [], a = 0, boost = 0, last = 0, sy = scrollY, open = false, melt = 0;
   const build = () => {
     d = Math.min(devicePixelRatio || 1, 1.5); [x, W, H] = fit(c, 1.5); rings = []; const text = 'AVINASH PANDEY / COMPUTATIONAL BIOLOGY / ', far = Math.hypot(W, H) / 2;
     for (let r = Math.min(W, H) * .24, k = 0; r < far; r *= 1.25, k++) { const size = Math.max(10, Math.min(20, r * .034)), reps = Math.max(1, Math.round(2 * Math.PI * r / (text.length * size * .86)));
@@ -131,13 +132,25 @@ CERTIFICATES.forEach((c, i) => { const b = el('button', { type: 'button' }, el('
     draw(performance.now());
   };
   const draw = now => {
-    const dt = Math.min(50, now - last) / 1000; last = now; boost *= .96; a += dt * (calm ? .35 : 1) * (1 + boost);
+    const dt = Math.min(50, now - last) / 1000; last = now; boost *= .96; a += dt * (calm ? .35 : 1) * (1 + boost) * (1 - melt * .8);
+    melt = calm ? +open : Math.min(1, Math.max(0, melt + (open ? dt : -dt) / .9)); const m = melt * melt * (3 - 2 * melt), ink = Math.max(0, 1 - m * 1.6), line = Math.max(0, (m - .25) / .75);
     x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.fillStyle = '#efeee9'; x.textAlign = 'center';
-    for (const { r, size, s, alpha, speed } of rings) {
-      x.globalAlpha = alpha; x.font = `600 ${size}px "JetBrains Mono",monospace`; const n = s.length;
-      for (let i = 0; i < n; i++) { if (s[i] === ' ') continue; const g = a * speed + i / n * 2 * Math.PI, S = Math.sin(g), C = Math.cos(g), px = W / 2 + S * r, py = H / 2 - C * r; if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue; x.setTransform(d * C, d * S, -d * S, d * C, px * d, py * d); x.fillText(s[i], 0, 0); }
+    if (line > 0) { x.strokeStyle = '#fff'; rings.forEach(({ r, alpha }, k) => { // each ring is a stack of wide, faint strokes, which reads as a blur
+      const glow = calm ? 1 : .82 + .18 * Math.sin(now * .0011 - k * .8), wide = 10 + r * .05;
+      for (let j = 1; j <= 7; j++) { x.globalAlpha = line * alpha * glow * .075; x.lineWidth = wide * (j / 7) ** 1.5 + 1; x.beginPath(); x.arc(W / 2, H / 2, r, 0, 7); x.stroke(); }
+    }); }
+    if (ink > 0) for (const { r, size, s, alpha, speed } of rings) {
+      x.globalAlpha = alpha * ink; const smear = 1 + m * 5; x.font = `600 ${size}px "JetBrains Mono",monospace`; const n = s.length;
+      for (let i = 0; i < n; i++) { if (s[i] === ' ') continue; const g = a * speed + i / n * 2 * Math.PI, S = Math.sin(g), C = Math.cos(g), px = W / 2 + S * r, py = H / 2 - C * r; if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue; x.setTransform(d * C * smear, d * S * smear, -d * S, d * C, px * d, py * d); x.fillText(s[i], 0, 0); }
     }
   };
+  const reach = $('#reach'), dot = $('.dot'), rest = foot.querySelectorAll('h2,.orbit,.mail,.more');
+  const setOpen = on => { open = on; foot.classList.toggle('open', on); reach.inert = !on; rest.forEach(n => n.inert = on); dot.setAttribute('aria-expanded', on); if (lite) requestAnimationFrame(draw); (on ? reach.querySelector('a') : dot).focus({ preventScroll: true }); };
+  dot.setAttribute('role', 'button'); dot.setAttribute('aria-expanded', 'false'); dot.setAttribute('aria-controls', 'reach');
+  dot.onclick = e => { e.preventDefault(); setOpen(true); }; dot.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); setOpen(true); } };
+  $('#reach-close').onclick = () => setOpen(false); foot.addEventListener('keydown', e => { if (open && e.key === 'Escape') setOpen(false); });
+  foot.addEventListener('click', e => { if (open && (e.target === c || e.target === reach)) setOpen(false); });
+  $('#copy-mail').onclick = async e => { const n = e.currentTarget.querySelector('span'), mail = 'avipan9288@gmail.com'; try { await navigator.clipboard.writeText(mail); n.textContent = 'Copied'; } catch { n.textContent = 'Could not copy: ' + mail; } setTimeout(() => n.textContent = mail, 2200); };
   foot.addEventListener('pointermove', e => { boost = Math.min(3, boost + Math.hypot(e.movementX, e.movementY) * .01); });
   addEventListener('scroll', () => { boost = Math.min(3, boost + Math.abs(scrollY - sy) * .006); sy = scrollY; }, { passive: true });
   document.fonts.load('600 12px "JetBrains Mono"').finally(() => { new ResizeObserver(build).observe(c); whileSeen(c, draw); });
