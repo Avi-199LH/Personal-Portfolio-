@@ -1,64 +1,63 @@
 {
 const $ = s => document.querySelector(s);
-const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion: full by default, calm when the visitor's device asks for less. The corner button switches it.
+const root = document.documentElement; let saved = null; try { saved = localStorage.getItem('motion'); } catch {}
+let calm = saved ? saved === 'calm' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+const still = () => calm;
+const setMotion = () => { root.classList.toggle('calm', calm); document.querySelectorAll('.motion').forEach(b => b.textContent = calm ? 'Turn on full motion' : 'Reduce motion'); };
+document.querySelectorAll('.motion').forEach(b => b.onclick = () => { calm = !calm; try { localStorage.setItem('motion', calm ? 'calm' : 'full'); } catch {} setMotion(); dispatchEvent(new Event('scroll')); });
+setMotion();
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids.filter(k => k != null)); return n; };
 const BASES = 'ACGT';
 const base = () => BASES[Math.random() * 4 | 0];
 const fit = (c, max = 2) => { const d = Math.min(devicePixelRatio || 1, max), w = c.clientWidth, h = c.clientHeight; c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d, d); return [x, w, h]; };
 const whileSeen = (node, frame) => { let on = false, id = 0; const loop = t => { frame(t); id = on ? requestAnimationFrame(loop) : 0; }; new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) id = requestAnimationFrame(loop); }).observe(node); };
 
-/* Portrait drawn in A, C, G and T */
+/* Portrait made of DNA letters (portrait.js), and the flight through it into the next section */
 {
-  const c = $('#portrait'), src = new Image(); let x, W, H, cell, cols, rows, lum, chars, atlas, mouse = null, ready = false;
-  const LEVELS = 14;
-  const put = (i, hot) => {
-    const l = lum[i]; if (!l) return; const cx = i % cols, cy = i / cols | 0, d = atlas.d, s = cell * d;
-    x.clearRect(cx * cell, cy * cell, cell, cell);
-    x.drawImage(atlas, chars[i] * s, (hot ? LEVELS : l) * s, s, s, cx * cell, cy * cell, cell, cell);
+  const hero = $('.hero'), pin = $('.hero-pin'), face = createPortrait({ canvas: $('#portrait'), src: 'img/portrait.png', still });
+  const words = []; document.querySelectorAll('.lead p').forEach(p => { const parts = p.textContent.split(' '); p.replaceChildren(...parts.flatMap(w => { const n = el('span', { textContent: w }); words.push(n); return [n, ' ']; })); });
+  const lead = $('.lead');
+  const onScroll = () => {
+    const p = calm ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (hero.offsetHeight - innerHeight || 1)));
+    pin.style.setProperty('--p', p.toFixed(3)); face.progress(p);
+    const lit = calm ? 1 : (innerHeight * .8 - lead.getBoundingClientRect().top) / (innerHeight * .5);
+    words.forEach((w, i) => { const o = i / words.length < lit ? '1' : '.16'; if (w.style.opacity !== o) w.style.opacity = o; });
   };
-  const build = () => {
-    [x, W, H] = fit(c); const phone = W < 760;
-    const ph = phone ? Math.min(H * .62, W * 1.05) : Math.min(H * .9, W * .66), pw = ph * src.width / src.height;
-    cell = Math.max(4, Math.round(ph / (phone ? 108 : 122))); cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
-    const s = document.createElement('canvas'); s.width = cols; s.height = rows; const q = s.getContext('2d', { willReadFrequently: true });
-    q.imageSmoothingQuality = 'high'; const top = phone ? Math.max(76, H * .7 - ph) : H - ph; q.drawImage(src, (W - pw) / 2 / cell, top / cell, pw / cell, ph / cell);
-    const px = q.getImageData(0, 0, cols, rows).data; lum = new Uint8Array(cols * rows); chars = new Uint8Array(cols * rows);
-    for (let i = 0; i < lum.length; i++) {
-      const a = px[i * 4 + 3] / 255, y = ((i / cols | 0) * cell - top) / ph, fade = y < .62 ? 1 : 1 - (y - .62) / .38 * (phone ? 1 : .85);
-      lum[i] = a < .2 ? 0 : Math.max(1, Math.round(Math.pow(px[i * 4] / 255, 1.15) * fade * a * (LEVELS - 1))); chars[i] = Math.random() * 4;
-    }
-    const d = Math.min(devicePixelRatio || 1, 2); atlas = document.createElement('canvas'); atlas.d = d; atlas.width = cell * 4 * d; atlas.height = cell * (LEVELS + 1) * d;
-    const g = atlas.getContext('2d'); g.scale(d, d); g.font = `700 ${cell * 1.12}px "JetBrains Mono",monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    for (let l = 1; l <= LEVELS; l++) for (let b = 0; b < 4; b++) { g.fillStyle = l === LEVELS ? '#d8ab3c22' : `rgba(244,240,228,${.42 * (l / LEVELS) ** 1.4})`; g.fillRect(b * cell, l * cell, cell, cell); g.fillStyle = l === LEVELS ? '#d8ab3c' : `rgba(244,240,228,${.07 + .93 * l / (LEVELS - 1)})`; g.fillText(BASES[b], (b + .5) * cell, (l + .54) * cell); }
-    for (let i = 0; i < lum.length; i++) put(i); ready = true;
-  };
-  let hot = [], tick = 0;
-  src.onload = () => document.fonts.load('700 10px "JetBrains Mono"').finally(() => {
-    build(); let w = innerWidth; addEventListener('resize', () => { if (innerWidth !== w || W > 760) { w = innerWidth; build(); } });
-    if (!still) whileSeen(c, () => {
-      if (!ready || tick++ % 3) return;
-      for (let k = 0; k < cols * rows / 160; k++) { const i = Math.random() * lum.length | 0; if (lum[i]) { chars[i] = Math.random() * 4; put(i); } }
-      hot.forEach(i => put(i)); hot = [];
-      if (mouse) { const R = 9, mx = mouse[0] / cell | 0, my = mouse[1] / cell | 0;
-        for (let j = -R; j <= R; j++) for (let k = -R; k <= R; k++) { const X = mx + k, Y = my + j; if (X < 0 || Y < 0 || X >= cols || Y >= rows || k * k + j * j > R * R * (.4 + Math.random() * .6)) continue; const i = Y * cols + X; if (lum[i]) { chars[i] = Math.random() * 4; put(i, true); hot.push(i); } } }
-    });
-  });
-  src.src = 'img/portrait.png';
-  $('.hero').addEventListener('pointermove', e => { const b = c.getBoundingClientRect(); mouse = [e.clientX - b.left, e.clientY - b.top]; });
-  $('.hero').addEventListener('pointerleave', () => mouse = null);
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
 }
 
 /* Titles spell themselves out from DNA letters, once */
-if (!still) document.querySelectorAll('[data-dna]').forEach((n, k) => {
+if (!calm) document.querySelectorAll('[data-dna]').forEach((n, k) => {
   const word = n.textContent; n.setAttribute('aria-label', word); let f = 0;
   const id = setInterval(() => { const done = (f++ - k * 3) / 2.4; n.textContent = [...word].map((ch, i) => i < done ? ch : base()).join(''); if (done >= word.length) { n.textContent = word; clearInterval(id); } }, 45);
 });
 
-/* Name as DNA: each character is 8 bits, each base holds 2 bits */
+/* Name as a double helix: each character is 8 bits, each base holds 2 bits */
 {
-  const c = $('#barcode'), draw = () => { const [x, w, h] = fit(c); const seq = [...'AVINASH PANDEY'].flatMap(ch => [6, 4, 2, 0].map(s => ch.charCodeAt(0) >> s & 3)), s = w / seq.length;
-    seq.forEach((b, i) => { x.fillStyle = ['#efeee9', '#d8ab3c', '#8d8a82', '#4b4943'][b]; x.fillRect(i * s, 0, s * .62, h); }); };
-  new ResizeObserver(draw).observe(c);
+  const c = $('#helix'), name = [...'AVINASH PANDEY'], code = name.map(ch => [6, 4, 2, 0].map(s => ch.charCodeAt(0) >> s & 3)), seq = code.flat();
+  const COLOR = ['#efeee9', '#d8ab3c', '#a57f22', '#8f8c84'], N = seq.length; let x, W, H, over = -1, t = 0, last = 0;
+  const size = () => { [x, W, H] = fit(c); };
+  const draw = now => {
+    t += Math.min(50, now - last) * (calm ? .3 : 1); last = now;
+    const step = W / N, mid = H * .36, A = H * .27, letters = step > 13, active = over >= 0 ? over : Math.floor(t / 900) % name.length;
+    x.clearRect(0, 0, W, H); x.textAlign = 'center'; x.textBaseline = 'middle';
+    const ph = i => i * (W < 700 ? .3 : .24) - t * .0013, X = i => (i + .5) * step;
+    const strand = side => { for (let i = 0; i < N - 1; i++) { const front = side * Math.cos(ph(i + .5)); x.globalAlpha = .3 + .35 * (front + 1); x.lineWidth = 1.5 + 1.6 * (front + 1); x.strokeStyle = '#efeee9'; x.beginPath(); x.moveTo(X(i), mid + side * A * Math.sin(ph(i))); x.lineTo(X(i + 1), mid + side * A * Math.sin(ph(i + 1))); x.stroke(); } };
+    x.lineCap = 'round'; strand(-1);
+    for (let i = 0; i < N; i++) {
+      const s = Math.sin(ph(i)), y = A * s, on = (i >> 2) === active, b = seq[i];
+      x.lineWidth = on ? Math.max(4, step * .3) : Math.max(2, step * .16);
+      [[1, b], [-1, 3 - b]].forEach(([side, base]) => { x.globalAlpha = on ? 1 : .5; x.strokeStyle = COLOR[base]; x.beginPath(); x.moveTo(X(i), mid); x.lineTo(X(i), mid + side * y * .94); x.stroke(); });
+    }
+    strand(1);
+    if (letters) { x.font = `700 ${Math.min(15, step * .62)}px "JetBrains Mono",monospace`; for (let i = 0; i < N; i++) { const on = (i >> 2) === active, y = mid + A * Math.sin(ph(i)); x.globalAlpha = 1; x.fillStyle = on ? '#d8ab3c' : '#121212'; x.beginPath(); x.arc(X(i), y, step * .43, 0, 7); x.fill(); x.fillStyle = on ? '#121212' : COLOR[seq[i]]; x.fillText(BASES[seq[i]], X(i), y + 1); } }
+    name.forEach((ch, k) => { const on = k === active, cx = (k * 4 + 2) * step; x.globalAlpha = 1; x.fillStyle = on ? '#d8ab3c' : '#efeee9'; x.font = `760 ${Math.min(34, step * 2.5) * (on ? 1.2 : 1)}px Archivo,sans-serif`; x.fillText(ch, cx, H * .8);
+      x.font = `500 ${Math.max(9, Math.min(14, step * .95))}px "JetBrains Mono",monospace`; x.fillStyle = on ? '#d8ab3c' : '#8f8c84'; if (letters) x.fillText(code[k].map(b => BASES[b]).join(''), cx, H * .94); else if (on) { x.font = '700 16px "JetBrains Mono",monospace'; x.fillText(code[k].map(b => BASES[b]).join(''), Math.min(W - 22, Math.max(22, cx)), H * .94); } });
+    x.globalAlpha = 1;
+  };
+  new ResizeObserver(() => { size(); draw(performance.now()); }).observe(c); whileSeen(c, draw);
+  c.addEventListener('pointermove', e => over = Math.min(name.length - 1, Math.max(0, Math.floor(e.offsetX / W * name.length)))); c.addEventListener('pointerleave', () => over = -1);
 }
 
 /* Viewer: one project or certificate at a time */
@@ -73,10 +72,10 @@ const paper = p => el('div', { className: 'v-doc' + (p.page ? ' page' : '') }, e
 const show = dir => {
   const p = list[at]; body.replaceChildren(p.text ? project(p) : paper(p)); dlg.scrollTop = 0;
   $('#v-count').textContent = list.length > 1 ? `${at + 1} of ${list.length}` : ''; $('.v-nav').hidden = list.length < 2; $('.v-nav').style.display = list.length < 2 ? 'none' : '';
-  if (dir && !still) body.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
+  if (dir && !calm) body.animate([{ transform: `translateX(${dir * 60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.8,.2,1)' });
 };
 const grow = async (img, from, back) => { // the picture grows from its card to its place in the viewer
-  if (still || !img) return; try { await img.decode(); } catch { return; }
+  if (calm || !img) return; try { await img.decode(); } catch { return; }
   const a = from.getBoundingClientRect(), b = img.getBoundingClientRect(); if (!b.width) return;
   const f = [{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }];
   return img.animate(back ? f.reverse() : f, { duration: back ? 320 : 520, easing: 'cubic-bezier(.2,.8,.2,1)' }).finished;
@@ -102,14 +101,25 @@ if (globe) { stage.dataset.view = 'globe'; $('#open').onclick = () => toGrid(tru
 $('#cv-open').onclick = e => openViewer([{ title: 'Curriculum vitae', kind: 'Avinash Pandey', img: 'img/cv.webp', page: true }], 0, e.currentTarget);
 CERTIFICATES.forEach((c, i) => { const b = el('button', { type: 'button' }, el('img', { src: c.img, alt: '', loading: 'lazy' }), el('b', { textContent: c.title }), el('span', { textContent: c.kind }), el('span', { textContent: c.when })); b.onclick = () => openViewer(CERTIFICATES, i, b); $('#certs').append(el('li', {}, b)); });
 
-/* Rotating rings of text on the last page */
+/* Rings of text that keep turning on the last page. Moving the pointer or scrolling speeds them up. */
 {
-  const c = $('#rings'); let x, W, H, sprites = [];
-  const build = () => { [x, W, H] = fit(c, 1.5); sprites = []; const text = 'AVINASH PANDEY / COMPUTATIONAL BIOLOGY / ', far = Math.hypot(W, H) / 2;
-    for (let r = Math.min(W, H) * .2, k = 0; r < far; r *= 1.24, k++) { const size = Math.max(9, Math.min(19, r * .032)), reps = Math.max(1, Math.round(2 * Math.PI * r / (text.length * size * .86))); sprites.push({ r, k, size, s: text.repeat(reps), a: Math.min(.72, .06 + r / far * .7) * (k % 3 === 1 ? .5 : 1) }); } draw(0); };
-  const draw = t => { x.clearRect(0, 0, W, H); x.fillStyle = '#efeee9'; x.textAlign = 'center';
-    for (const { r, k, size, s, a } of sprites) { x.globalAlpha = a; x.font = `500 ${size}px "JetBrains Mono",monospace`; const turn = t * .00004 * (k % 2 ? -1 : 1) * (1 + 2 / (k + 1)), n = s.length;
-      for (let i = 0; i < n; i++) { if (s[i] === ' ') continue; const g = turn + i / n * 2 * Math.PI, px = W / 2 + Math.sin(g) * r, py = H / 2 - Math.cos(g) * r; if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue; x.save(); x.translate(px, py); x.rotate(g); x.fillText(s[i], 0, 0); x.restore(); } } };
-  document.fonts.load('500 12px "JetBrains Mono"').finally(() => { new ResizeObserver(build).observe(c); if (!still) whileSeen(c, draw); });
+  const c = $('#rings'), foot = $('footer'); let x, W, H, d, rings = [], a = 0, boost = 0, last = 0, sy = scrollY;
+  const build = () => {
+    d = Math.min(devicePixelRatio || 1, 1.5); [x, W, H] = fit(c, 1.5); rings = []; const text = 'AVINASH PANDEY / COMPUTATIONAL BIOLOGY / ', far = Math.hypot(W, H) / 2;
+    for (let r = Math.min(W, H) * .24, k = 0; r < far; r *= 1.25, k++) { const size = Math.max(10, Math.min(20, r * .034)), reps = Math.max(1, Math.round(2 * Math.PI * r / (text.length * size * .86)));
+      rings.push({ r, size, s: text.repeat(reps), alpha: Math.min(.85, .14 + r / far * .75), speed: (k % 2 ? -1 : 1) * Math.max(.07, .3 - k * .035) }); }
+    draw(performance.now());
+  };
+  const draw = now => {
+    const dt = Math.min(50, now - last) / 1000; last = now; boost *= .96; a += dt * (calm ? .35 : 1) * (1 + boost);
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.fillStyle = '#efeee9'; x.textAlign = 'center';
+    for (const { r, size, s, alpha, speed } of rings) {
+      x.globalAlpha = alpha; x.font = `600 ${size}px "JetBrains Mono",monospace`; const n = s.length;
+      for (let i = 0; i < n; i++) { if (s[i] === ' ') continue; const g = a * speed + i / n * 2 * Math.PI, S = Math.sin(g), C = Math.cos(g), px = W / 2 + S * r, py = H / 2 - C * r; if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue; x.setTransform(d * C, d * S, -d * S, d * C, px * d, py * d); x.fillText(s[i], 0, 0); }
+    }
+  };
+  foot.addEventListener('pointermove', e => { boost = Math.min(3, boost + Math.hypot(e.movementX, e.movementY) * .01); });
+  addEventListener('scroll', () => { boost = Math.min(3, boost + Math.abs(scrollY - sy) * .006); sy = scrollY; }, { passive: true });
+  document.fonts.load('600 12px "JetBrains Mono"').finally(() => { new ResizeObserver(build).observe(c); whileSeen(c, draw); });
 }
 }
