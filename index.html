@@ -28,9 +28,12 @@
 
 <main id="main">
 <section class="hero" id="top">
+  <div class="hero-pin">
   <canvas id="portrait" role="img" aria-label="Portrait of Avinash Pandey drawn with the DNA letters A, C, G and T"></canvas>
   <h1><span data-dna>Avinash</span><span data-dna>Pandey</span></h1>
   <p class="role"><span data-dna>Computational</span><span data-dna>Biology</span></p>
+  <button type="button" class="motion"></button>
+  </div>
 </section>
 
 <section class="about wrap" id="about">
@@ -46,8 +49,8 @@
       <li><a href="mailto:avipan9288@gmail.com">Email</a></li>
     </ul>
     <p>Punjab, India<br>Lovely Professional University</p>
-    <figure><canvas id="barcode" height="34" role="img" aria-label="The name Avinash Pandey encoded as a strip of DNA bases"></canvas><figcaption>My name, written in DNA</figcaption></figure>
   </aside>
+  <figure class="helix"><canvas id="helix" role="img" aria-label="The name Avinash Pandey written as a turning DNA double helix, four base pairs for each letter"></canvas><figcaption>My name, written in DNA. Every letter becomes four bases.</figcaption></figure>
 </section>
 
 <section class="stage" id="projects" data-view="grid">
@@ -117,10 +120,14 @@
 
 <footer id="contact">
   <canvas id="rings" aria-hidden="true"></canvas>
-  <h2>Send me your messy data.</h2>
-  <a class="dot" href="mailto:avipan9288@gmail.com">Get in touch</a>
+  <h2>Let’s decode biology.</h2>
+  <div class="orbit">
+    <svg viewBox="0 0 280 280" aria-hidden="true"><defs><path id="o" d="M140 28a112 112 0 1 1-.01 0"/></defs><text><textPath href="#o" textLength="690">SAY HELLO / SHARE AN IDEA / OFFER AN INTERNSHIP / </textPath></text></svg>
+    <a class="dot" href="mailto:avipan9288@gmail.com">Get in touch</a>
+  </div>
   <p class="mail"><a href="mailto:avipan9288@gmail.com">avipan9288@gmail.com</a></p>
   <p class="more"><a href="https://www.linkedin.com/in/avinash-pandey-95b8b4372">LinkedIn</a><a href="https://github.com/Avi-199LH">GitHub</a><a href="docs/Avinash_Pandey_CV.pdf">CV (PDF)</a></p>
+  <button type="button" class="motion"></button>
 </footer>
 
 <dialog id="viewer" aria-labelledby="v-title">
@@ -131,6 +138,7 @@
 <noscript><style>.stage{display:none}</style><p class="wrap">Projects are listed on <a href="https://github.com/Avi-199LH">GitHub</a>.</p></noscript>
 <script src="data.js"></script>
 <script src="globe.js"></script>
+<script src="portrait.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

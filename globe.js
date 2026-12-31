@@ -100,7 +100,7 @@ function createGlobe({ canvas, images, rects, onOpen, onHover, still }) {
   }
   function tick(now) {
     raf = 0; const dt = Math.min(40, now - last || 16); last = now;
-    if (!down) { vy *= .95; vx *= .95; yaw += vy + (still || hover >= 0 ? 0 : dt * .00014); pitch += vx + (.16 - pitch) * .01; }
+    if (!down) { vy *= .95; vx *= .95; yaw += vy + (hover >= 0 ? 0 : dt * (still() ? .00006 : .00016)); pitch += vx + (.16 - pitch) * .01; }
     pitch = Math.max(-1, Math.min(1, pitch));
     if (mouse && !down) { const h = pick(...mouse); if (h !== hover) { hover = h; canvas.classList.toggle('hit', h >= 0); onHover(h); } }
     draw(); run();
@@ -121,7 +121,7 @@ function createGlobe({ canvas, images, rects, onOpen, onHover, still }) {
   return {
     // Animates to the grid (1) or back to the globe (0).
     flyTo(to) {
-      resize(); const from = fly, t0 = performance.now(), ms = still ? 1 : 1300;
+      resize(); const from = fly, t0 = performance.now(), ms = still() ? 1 : 1300;
       return new Promise(done => { const step = now => {
         const k = Math.max(0, Math.min(1, (now - t0) / ms)); fly = from + (to - from) * k; if (k === 0) fly = from || .0001;
         draw(); if (k < 1) requestAnimationFrame(step); else { hover = -1; mouse = null; done(); run(); }
