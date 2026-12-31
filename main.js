@@ -20,17 +20,25 @@ const whileSeen = (node, frame) => { let on = false, id = 0; const loop = t => {
   const about = $('#about'), nums = [PROJECTS.filter(p => !p.upcoming).length, PROJECTS.filter(p => p.upcoming).length, CERTIFICATES.length, 1], cells = [...document.querySelectorAll('.facts b')]; let counted = false;
   cells.forEach((b, i) => b.textContent = nums[i]);
   const stats = go => { if (!go || counted) return; counted = true; if (!calm) cells.forEach((b, i) => { let n = 0; b.textContent = 0; const id = setInterval(() => { b.textContent = Math.min(++n, nums[i]); if (n >= nums[i]) clearInterval(id); }, 190); }); };
-  const onScroll = () => {
-    const p = calm ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (hero.offsetHeight - innerHeight || 1)));
-    // First the letters scatter, then the next section comes forward from inside the face, held in place until it has arrived.
-    const run = hero.offsetHeight - innerHeight, q = calm ? 1 : Math.min(1, Math.max(0, (p - .36) / .4)), ease = 1 - (1 - q) ** 3;
-    pin.style.setProperty('--p', p.toFixed(3)); face.progress(Math.min(1, p / .7));
-    about.style.transform = calm || p >= 1 ? '' : `translateY(${(p - 1) * run}px) scale(${.35 + .65 * ease})`; about.style.opacity = calm ? '' : Math.min(1, q * 1.6);
+  let shown = -1, last = 0, raf = 0;
+  const goal = () => calm ? 0 : Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / (hero.offsetHeight - innerHeight || 1)));
+  // First the letters scatter and vanish, then the next section comes forward from inside the face. CSS holds it in place meanwhile.
+  const paint = p => {
+    const q = calm ? 1 : Math.min(1, Math.max(0, (p - .56) / .3)), ease = 1 - (1 - q) ** 3;
+    pin.style.setProperty('--p', p.toFixed(4)); face.progress(Math.min(1, p / .7));
+    about.style.transform = q >= 1 ? '' : `scale(${(.45 + .55 * ease).toFixed(4)})`; about.style.opacity = q >= 1 ? '' : Math.min(1, q * 1.8).toFixed(3);
     about.style.visibility = q > 0 ? '' : 'hidden'; stats(q >= 1);
-    const lit = calm ? 1 : (p - .5) / .34;
+    const lit = calm ? 1 : (p - .64) / .3;
     words.forEach((w, i) => { const o = i / words.length < lit ? '1' : '.16'; if (w.style.opacity !== o) w.style.opacity = o; });
   };
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); onScroll();
+  // The animation glides after the scroll position, so a mouse wheel's steps do not show.
+  const glide = now => {
+    raf = 0; const to = goal(), dt = Math.min(50, now - last) / 1000; last = now;
+    shown += (to - shown) * (1 - Math.exp(-dt * 9)); if (calm || Math.abs(to - shown) < .0005) shown = to;
+    paint(shown); if (shown !== to) raf = requestAnimationFrame(glide);
+  };
+  const onScroll = () => { if (!raf && (calm || goal() !== shown)) { last = performance.now(); raf = requestAnimationFrame(glide); } };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); paint(shown = goal());
 }
 
 /* Titles spell themselves out from DNA letters, once */
