@@ -118,7 +118,7 @@ async function toGlobe() { if (busy) return; busy = true; stage.dataset.view = '
 if (globe) { stage.dataset.view = 'globe'; $('#open').onclick = () => toGrid(true); $('#back').onclick = toGlobe; } else stage.classList.add('no-gl');
 
 /* CV and certificates */
-$('#cv-open').onclick = e => openViewer([{ title: 'Curriculum vitae', kind: 'Avinash Pandey', img: 'img/cv-full.webp', page: true }], 0, e.currentTarget);
+$('#cv-open').onclick = e => openViewer([{ title: 'Curriculum vitae', kind: 'Avinash Pandey', img: 'img/cv.webp', page: true }], 0, e.currentTarget);
 CERTIFICATES.forEach((c, i) => { const b = el('button', { type: 'button' }, el('img', { src: c.img, alt: '', loading: 'lazy' }), el('b', { textContent: c.title }), el('span', { textContent: c.kind }), el('span', { textContent: c.when })); b.onclick = () => openViewer(CERTIFICATES, i, b); $('#certs').append(el('li', {}, b)); });
 
 /* Rings of text that keep turning on the last page. Moving the pointer or scrolling speeds them up. */
