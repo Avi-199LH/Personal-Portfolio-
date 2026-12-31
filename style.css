@@ -116,3 +116,23 @@ aside{grid-template-columns:1fr 1fr}
 footer .motion{top:auto;bottom:12px;padding:0 14px;right:calc(var(--pad) - 14px);background:var(--bg)}
 .hero .motion{opacity:calc(1 - var(--p)*6)}
 @media(max-width:760px){.about{padding-top:104px}}
+
+/* Glycolysis demo */
+.path{background:#1d3fb8;border:0;padding-block:clamp(64px,8vw,110px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px clamp(28px,5vw,80px);align-items:center}
+.path-head{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px}.path-head p{max-width:30em}
+#mol{width:100%;grid-row:span 2;overflow:visible}#mol g{transition:transform .8s cubic-bezier(.3,.9,.3,1),opacity .6s}#mol text{font:700 32px Archivo,sans-serif;text-anchor:middle;dominant-baseline:central}
+.path-now{min-height:210px;align-self:end}#mol-name{font-size:clamp(26px,2.9vw,42px);line-height:1.08;font-weight:700;letter-spacing:-.025em}#mol-enzyme{margin:12px 0;font-size:18px;color:#ffd875}
+.tally{display:flex;gap:44px;align-self:start}.tally div{display:block;border:0;padding:0}.tally dt{color:#cdd8ff}.tally dd{font-size:64px;line-height:1;font-weight:760;font-stretch:118%;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.path-bar{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px}.path-bar button{min-height:46px;padding:0 22px;border-radius:23px;border:1px solid #9db4ff;font-weight:560}#mol-next{background:#fff;color:#132a80;border-color:#fff}.path-bar button:hover{background:#ffd875;color:#132a80;border-color:#ffd875}.path-bar button:disabled{opacity:.45;pointer-events:none}
+#mol-track{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}#mol-track button{width:100%;height:44px;display:grid;align-items:center}#mol-track i{display:block;height:8px;border-radius:4px;background:#5577e6}#mol-track .on i{background:#fff}#mol-track [aria-current] i{background:#ffd875}
+.path :focus-visible{outline-color:#fff}
+
+.live{padding-block:clamp(64px,8vw,110px)}.live .rows{margin-top:20px}.live .rows a{text-decoration:none}.live .rows a:hover{color:var(--gold)}.live small{display:block;font-size:16px;font-weight:400;color:var(--dim);line-height:1.45;margin-top:6px;letter-spacing:0;overflow-wrap:anywhere}
+
+.term{padding-block:clamp(64px,8vw,110px)}
+.term-box{margin-top:36px;border:1px solid #3a3936;border-radius:12px;background:#0b0b0b;padding:clamp(16px,2.4vw,32px);font:500 16px/1.6 "JetBrains Mono",monospace}
+#term-log{height:min(46svh,380px);overflow:auto;overscroll-behavior:contain;white-space:pre-wrap;overflow-wrap:anywhere}#term-log .in{color:var(--gold)}#term-log p{margin-bottom:12px}
+#term-form{display:flex;flex-wrap:wrap;gap:4px 12px;border-top:1px solid #2b2a28;padding-top:14px;margin-top:10px}#term-form label{color:var(--gold)}#term-in{flex:1 1 200px;background:none;border:0;color:var(--ink);font:inherit;padding:0;min-height:30px;outline:0;caret-color:var(--gold)}.term-box:focus-within{border-color:var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}.chips button{min-height:44px;padding:0 16px;border:1px solid #3a3936;border-radius:22px;font:500 15px "JetBrains Mono",monospace}.chips button:hover{border-color:var(--gold);color:var(--gold)}
+@media(max-width:760px){.path{grid-template-columns:minmax(0,1fr)}#mol{grid-row:auto}.path-now{min-height:230px;align-self:start}.path-bar button{flex:1 1 auto;padding:0 14px}}
+@media(max-width:760px){.path{gap:18px}.path-head,#mol{order:0}.path-bar{order:1}.path-now{order:2;min-height:170px}.tally{order:3}#mol-track{order:4}.path-bar button{font-size:15px}}

@@ -69,6 +69,20 @@
   </div>
 </section>
 
+<section class="path wrap" id="pathway">
+  <div class="path-head"><h2 class="h">Turn sugar into energy</h2><p>This is glycolysis, the kind of route BioKeg finds. Step through the nine reactions that take glucose to pyruvate and watch the carbons.</p></div>
+  <svg id="mol" viewBox="0 0 760 340" role="img" aria-labelledby="mol-name"></svg>
+  <div class="path-now" aria-live="polite"><p id="mol-name"></p><p id="mol-enzyme"></p><p id="mol-note"></p></div>
+  <dl class="tally"><div><dt>ATP</dt><dd id="atp">0</dd></div><div><dt>NADH</dt><dd id="nadh">0</dd></div></dl>
+  <div class="path-bar"><button type="button" id="mol-back">Back</button><button type="button" id="mol-play">Play all</button><button type="button" id="mol-next">Next reaction</button></div>
+  <ol id="mol-track"></ol>
+</section>
+
+<section class="live wrap" id="github">
+  <div class="split"><h2 class="h">Latest on GitHub</h2><a class="corner" href="https://github.com/Avi-199LH">Open my GitHub</a></div>
+  <ol class="rows" id="repos"><li><span>Loading</span><b>Asking GitHub for my latest work</b><span></span></li></ol>
+</section>
+
 <section class="cv wrap" id="cv">
   <div class="cv-text">
     <h2 class="h">Curriculum vitae</h2>
@@ -120,6 +134,15 @@
     </ol>
   </div>
 </section>
+
+<section class="term wrap" id="terminal">
+  <h2 class="h">Ask my terminal</h2>
+  <div class="term-box">
+    <div id="term-log" role="log" tabindex="0" aria-label="Terminal output"></div>
+    <form id="term-form"><label for="term-in">avinash@pandey:~$</label><input id="term-in" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" maxlength="120"></form>
+  </div>
+  <div class="chips" id="term-chips"></div>
+</section>
 </main>
 
 <footer id="contact">
@@ -144,5 +167,6 @@
 <script src="globe.js"></script>
 <script src="portrait.js"></script>
 <script src="main.js"></script>
+<script src="extras.js"></script>
 </body>
 </html>
