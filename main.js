@@ -2,7 +2,12 @@
 const $ = s => document.querySelector(s);
 // Motion: full by default, calm when the visitor's device asks for less. The corner button switches it.
 const root = document.documentElement; let saved = null; try { saved = localStorage.getItem('motion'); } catch {}
-let calm = saved ? saved === 'calm' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Lite mode is for slow computers and old phones: no 3D and nothing that keeps moving. It starts by itself on weak devices and when data saving is on.
+let liteSaved = null; try { liteSaved = localStorage.getItem('lite'); } catch {}
+const lite = liteSaved ? liteSaved === 'on' : !!(navigator.connection?.saveData || navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2);
+root.classList.toggle('lite', lite);
+document.querySelectorAll('.lite-switch').forEach(b => { b.setAttribute('aria-checked', lite); b.onclick = () => { try { localStorage.setItem('lite', lite ? 'off' : 'on'); } catch {} location.reload(); }; });
+let calm = lite || (saved ? saved === 'calm' : matchMedia('(prefers-reduced-motion: reduce)').matches);
 const still = () => calm;
 const setMotion = () => { root.classList.toggle('calm', calm); document.querySelectorAll('.motion').forEach(b => b.textContent = calm ? 'Turn on full motion' : 'Reduce motion'); };
 document.querySelectorAll('.motion').forEach(b => b.onclick = () => { calm = !calm; try { localStorage.setItem('motion', calm ? 'calm' : 'full'); } catch {} setMotion(); dispatchEvent(new Event('scroll')); });
@@ -11,11 +16,12 @@ const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.crea
 const BASES = 'ACGT';
 const base = () => BASES[Math.random() * 4 | 0];
 const fit = (c, max = 2) => { const d = Math.min(devicePixelRatio || 1, max), w = c.clientWidth, h = c.clientHeight; c.width = w * d; c.height = h * d; const x = c.getContext('2d'); x.scale(d, d); return [x, w, h]; };
-const whileSeen = (node, frame) => { let on = false, id = 0; const loop = t => { frame(t); id = on ? requestAnimationFrame(loop) : 0; }; new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) id = requestAnimationFrame(loop); }).observe(node); };
+const whileSeen = (node, frame) => { if (lite) { const once = () => requestAnimationFrame(frame); new IntersectionObserver(([e]) => { if (e.isIntersecting) once(); }).observe(node); addEventListener('resize', once); return; } let on = false, id = 0; const loop = t => { frame(t); id = on ? requestAnimationFrame(loop) : 0; }; new IntersectionObserver(([e]) => { on = e.isIntersecting; if (on && !id) id = requestAnimationFrame(loop); }).observe(node); };
 
 /* Portrait made of DNA letters (portrait.js), and the flight through it into the next section */
 {
-  const hero = $('.hero'), pin = $('.hero-pin'), face = createPortrait({ canvas: $('#portrait'), src: 'img/portrait.png', still });
+  const hero = $('.hero'), pin = $('.hero-pin'), face = lite ? { progress() {} } : createPortrait({ canvas: $('#portrait'), src: 'img/portrait.png', still });
+  if (lite) $('#portrait').replaceWith(el('img', { id: 'portrait', src: 'img/portrait-lite.webp', alt: 'Portrait of Avinash Pandey drawn with the DNA letters A, C, G and T' }));
   const words = []; document.querySelectorAll('.lead p').forEach(p => { const parts = p.textContent.split(' '); p.replaceChildren(...parts.flatMap(w => { const n = el('span', { textContent: w }); words.push(n); return [n, ' ']; })); });
   const about = $('#about'), nums = [PROJECTS.filter(p => !p.upcoming).length, PROJECTS.filter(p => p.upcoming).length, CERTIFICATES.length, 1], cells = [...document.querySelectorAll('.facts b')]; let counted = false;
   cells.forEach((b, i) => b.textContent = nums[i]);
@@ -104,7 +110,7 @@ dlg.addEventListener('close', () => { document.documentElement.style.overflow = 
 const stage = $('#projects'), cards = $('#cards');
 PROJECTS.forEach((p, i) => { const b = el('button', { type: 'button' }, el('img', { src: p.img, alt: '', width: 800, height: 600 }), el('b', { textContent: p.title }), el('span', { textContent: p.kind }), el('span', { className: p.upcoming ? 'up' : '', textContent: p.when })); b.onclick = () => openViewer(PROJECTS, i, b); cards.append(el('li', {}, b)); });
 const hint = $('#hint'), idle = hint.textContent;
-const globe = createGlobe({ canvas: $('#globe'), still, images: PROJECTS.map(p => p.img), rects: () => [...cards.querySelectorAll('img')].map(n => n.getBoundingClientRect()),
+const globe = lite ? null : createGlobe({ canvas: $('#globe'), still, images: PROJECTS.map(p => p.img), rects: () => [...cards.querySelectorAll('img')].map(n => n.getBoundingClientRect()),
   onOpen: () => toGrid(), onHover: i => hint.textContent = i < 0 ? idle : `${PROJECTS[i].title}${PROJECTS[i].upcoming ? ' (upcoming)' : ''}` });
 let busy = false;
 async function toGrid(focus) { if (busy || stage.dataset.view !== 'globe') return; busy = true; stage.dataset.view = 'move'; stage.scrollIntoView({ block: 'start' }); await globe.flyTo(1); stage.dataset.view = 'grid'; busy = false; if (focus) cards.querySelector('button').focus({ preventScroll: true }); }
