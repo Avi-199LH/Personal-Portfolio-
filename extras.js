@@ -74,7 +74,7 @@ const make = (tag, text, props) => { const n = Object.assign(document.createElem
     courses: () => rows('#courses li'),
     certificates: () => CERTIFICATES.map(c => `${c.title}: ${c.kind}, ${c.when}`).join('\n'),
     contact: () => 'avipan9288@gmail.com\nhttps://www.linkedin.com/in/avinash-pandey-95b8b4372\nhttps://github.com/Avi-199LH',
-    cv: () => new URL('docs/Avinash_Pandey_CV.pdf', location.href).href,
+    cv: () => new URL('docs/Avinash-Pandey-Resume.pdf', location.href).href,
     dna: a => { if (!a) return 'Type a word after it, such as: dna hello'; const seq = [...new TextEncoder().encode(a)].map(n => [6, 4, 2, 0].map(s => B[n >> s & 3]).join('')); return seq.join(' ') + `\n${seq.length * 4} bases`; },
     translate: a => { const s = a.toUpperCase().replace(/U/g, 'T').replace(/\s/g, ''); if (!s || /[^ACGT]/.test(s)) return 'Type DNA letters after it, such as: translate ATGGCCTAA'; let out = ''; for (let i = 0; i + 2 < s.length; i += 3) out += AA[B.indexOf(s[i]) * 16 + B.indexOf(s[i + 1]) * 4 + B.indexOf(s[i + 2])]; return out ? out + (out.includes('*') ? '\n* is a stop codon' : '') : 'A codon needs three letters.'; }
   };
