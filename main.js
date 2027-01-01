@@ -121,38 +121,43 @@ if (globe) { stage.dataset.view = 'globe'; $('#open').onclick = () => toGrid(tru
 $('#cv-open').onclick = e => openViewer([{ title: 'Curriculum vitae', kind: 'Avinash Pandey', img: 'img/cv.webp', page: true }], 0, e.currentTarget);
 CERTIFICATES.forEach((c, i) => { const b = el('button', { type: 'button' }, el('img', { src: c.img, alt: '', loading: 'lazy' }), el('b', { textContent: c.title }), el('span', { textContent: c.kind }), el('span', { textContent: c.when })); b.onclick = () => openViewer(CERTIFICATES, i, b); $('#certs').append(el('li', {}, b)); });
 
-/* Rings of text that keep turning on the last page. Moving the pointer or scrolling speeds them up.
-   "Get in touch" opens the contact options, and the letters melt into soft blurred lines behind them. */
+/* Rings of text that keep turning on the last page. Moving the pointer or scrolling speeds them up gently.
+   "Get in touch" pops out the contact buttons, and the letters melt into soft blurred lines behind them. */
 {
-  const c = $('#rings'), foot = $('footer'); let x, W, H, d, rings = [], a = 0, boost = 0, last = 0, sy = scrollY, open = false, melt = 0;
+  const c = $('#rings'), foot = $('footer'); let x, W, H, d, rings = [], a = 0, push = 0, pace = 1, last = 0, sy = scrollY, open = false, melt = 0;
+  const TEXT = 'AVINASH PANDEY / COMPUTATIONAL BIOLOGY / ', FONT = px => `600 ${px}px "JetBrains Mono",monospace`;
+  // Letters are drawn once into a small sheet per ring. Moving pictures glide, while text drawn anew each frame snaps to pixels and shakes.
+  const sheet = size => { const set = [...new Set(TEXT.replaceAll(' ', ''))], cell = Math.ceil(size * 1.3), k = d * 2, n = document.createElement('canvas'); n.width = cell * k * set.length; n.height = cell * k; const g = n.getContext('2d'); g.scale(k, k); g.font = FONT(size); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#efeee9'; set.forEach((ch, i) => g.fillText(ch, (i + .5) * cell, cell / 2)); return { n, cell, px: cell * k, at: Object.fromEntries(set.map((ch, i) => [ch, i])) }; };
   const build = () => {
-    d = Math.min(devicePixelRatio || 1, 1.5); [x, W, H] = fit(c, 1.5); rings = []; const text = 'AVINASH PANDEY / COMPUTATIONAL BIOLOGY / ', far = Math.hypot(W, H) / 2;
-    for (let r = Math.min(W, H) * .24, k = 0; r < far; r *= 1.25, k++) { const size = Math.max(10, Math.min(20, r * .034)), reps = Math.max(1, Math.round(2 * Math.PI * r / (text.length * size * .86)));
-      rings.push({ r, size, s: text.repeat(reps), alpha: Math.min(.85, .14 + r / far * .75), speed: (k % 2 ? -1 : 1) * Math.max(.07, .3 - k * .035) }); }
+    d = Math.min(devicePixelRatio || 1, 1.5); [x, W, H] = fit(c, 1.5); rings = []; const far = Math.hypot(W, H) / 2;
+    for (let r = Math.min(W, H) * .24, k = 0; r < far; r *= 1.25, k++) { const size = Math.max(10, Math.min(20, r * .034)), reps = Math.max(1, Math.round(2 * Math.PI * r / (TEXT.length * size * .86)));
+      rings.push({ r, s: TEXT.repeat(reps), art: sheet(size), alpha: Math.min(.85, .14 + r / far * .75), speed: (k % 2 ? -1 : 1) * Math.max(.07, .3 - k * .035) }); }
     draw(performance.now());
   };
   const draw = now => {
-    const dt = Math.min(50, now - last) / 1000; last = now; boost *= .96; a += dt * (calm ? .35 : 1) * (1 + boost) * (1 - melt * .8);
-    melt = calm ? +open : Math.min(1, Math.max(0, melt + (open ? dt : -dt) / .9)); const m = melt * melt * (3 - 2 * melt), ink = Math.max(0, 1 - m * 1.6), line = Math.max(0, (m - .25) / .75);
-    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.fillStyle = '#efeee9'; x.textAlign = 'center';
-    if (line > 0) { x.strokeStyle = '#fff'; rings.forEach(({ r, alpha }, k) => { // each ring is a stack of wide, faint strokes, which reads as a blur
-      const glow = calm ? 1 : .82 + .18 * Math.sin(now * .0011 - k * .8), wide = 10 + r * .05;
-      for (let j = 1; j <= 7; j++) { x.globalAlpha = line * alpha * glow * .075; x.lineWidth = wide * (j / 7) ** 1.5 + 1; x.beginPath(); x.arc(W / 2, H / 2, r, 0, 7); x.stroke(); }
-    }); }
-    if (ink > 0) for (const { r, size, s, alpha, speed } of rings) {
-      x.globalAlpha = alpha * ink; const smear = 1 + m * 5; x.font = `600 ${size}px "JetBrains Mono",monospace`; const n = s.length;
-      for (let i = 0; i < n; i++) { if (s[i] === ' ') continue; const g = a * speed + i / n * 2 * Math.PI, S = Math.sin(g), C = Math.cos(g), px = W / 2 + S * r, py = H / 2 - C * r; if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue; x.setTransform(d * C * smear, d * S * smear, -d * S, d * C, px * d, py * d); x.fillText(s[i], 0, 0); }
+    const dt = Math.min(50, Math.max(0, now - last)) / 1000; last = now;
+    push *= Math.exp(-dt * 2.2); pace += ((1 + push) * (open ? .25 : 1) - pace) * (1 - Math.exp(-dt * 3)); a += dt * (calm ? .35 : 1) * pace;
+    melt = calm ? +open : Math.min(1, Math.max(0, melt + (open ? dt : -dt) / 1.3));
+    const m = melt * melt * melt * (melt * (melt * 6 - 15) + 10), ink = Math.max(0, 1 - m * 1.5), line = Math.min(1, m * 1.25), smear = 1 + m * 7;
+    x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.strokeStyle = '#fff';
+    if (line > 0) rings.forEach(({ r, alpha }, k) => { // each ring is a stack of faint strokes that widen as it blurs
+      const glow = calm ? 1 : .82 + .18 * Math.sin(now * .0011 - k * .8), wide = (4 + r * .055) * (.25 + .75 * m);
+      for (let j = 1; j <= 9; j++) { x.globalAlpha = line * alpha * glow * .058; x.lineWidth = wide * (j / 9) ** 1.5 + 1; x.beginPath(); x.arc(W / 2, H / 2, r, 0, 7); x.stroke(); }
+    });
+    if (ink > 0) for (const { r, s, art, alpha, speed } of rings) {
+      x.globalAlpha = alpha * ink; const n = s.length, { cell, px: q } = art;
+      for (let i = 0; i < n; i++) { if (s[i] === ' ') continue; const g = a * speed + i / n * 2 * Math.PI, S = Math.sin(g), C = Math.cos(g), px = W / 2 + S * r, py = H / 2 - C * r; if (px < -20 || py < -20 || px > W + 20 || py > H + 20) continue;
+        x.setTransform(d * C * smear, d * S * smear, -d * S, d * C, px * d, py * d); x.drawImage(art.n, art.at[s[i]] * q, 0, q, q, -cell / 2, -cell / 2, cell, cell); }
     }
   };
-  const reach = $('#reach'), dot = $('.dot'), rest = foot.querySelectorAll('h2,.orbit,.mail,.more');
-  const setOpen = on => { open = on; foot.classList.toggle('open', on); reach.inert = !on; rest.forEach(n => n.inert = on); dot.setAttribute('aria-expanded', on); if (lite) requestAnimationFrame(draw); (on ? reach.querySelector('a') : dot).focus({ preventScroll: true }); };
-  dot.setAttribute('role', 'button'); dot.setAttribute('aria-expanded', 'false'); dot.setAttribute('aria-controls', 'reach');
-  dot.onclick = e => { e.preventDefault(); setOpen(true); }; dot.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); setOpen(true); } };
-  $('#reach-close').onclick = () => setOpen(false); foot.addEventListener('keydown', e => { if (open && e.key === 'Escape') setOpen(false); });
-  foot.addEventListener('click', e => { if (open && (e.target === c || e.target === reach)) setOpen(false); });
-  $('#copy-mail').onclick = async e => { const n = e.currentTarget.querySelector('span'), mail = 'avipan9288@gmail.com'; try { await navigator.clipboard.writeText(mail); n.textContent = 'Copied'; } catch { n.textContent = 'Could not copy: ' + mail; } setTimeout(() => n.textContent = mail, 2200); };
-  foot.addEventListener('pointermove', e => { boost = Math.min(3, boost + Math.hypot(e.movementX, e.movementY) * .01); });
-  addEventListener('scroll', () => { boost = Math.min(3, boost + Math.abs(scrollY - sy) * .006); sy = scrollY; }, { passive: true });
+  const pops = $('#pops'), dot = $('.dot'), label = dot.textContent;
+  const setOpen = on => { open = on; foot.classList.toggle('open', on); pops.inert = !on; dot.textContent = on ? 'Close' : label; dot.setAttribute('aria-expanded', on); if (lite) requestAnimationFrame(draw); };
+  dot.setAttribute('role', 'button'); dot.setAttribute('aria-expanded', 'false'); dot.setAttribute('aria-controls', 'pops');
+  dot.onclick = e => { e.preventDefault(); setOpen(!open); }; dot.onkeydown = e => { if (e.key === ' ') { e.preventDefault(); setOpen(!open); } };
+  foot.addEventListener('keydown', e => { if (open && e.key === 'Escape') { setOpen(false); dot.focus({ preventScroll: true }); } });
+  foot.addEventListener('click', e => { if (open && !e.target.closest('a,button')) setOpen(false); });
+  foot.addEventListener('pointermove', e => { push = Math.min(2.5, push + Math.hypot(e.movementX, e.movementY) * .006); });
+  addEventListener('scroll', () => { push = Math.min(2.5, push + Math.abs(scrollY - sy) * .004); sy = scrollY; }, { passive: true });
   document.fonts.load('600 12px "JetBrains Mono"').finally(() => { new ResizeObserver(build).observe(c); whileSeen(c, draw); });
 }
 }
