@@ -2,12 +2,13 @@
 // Order matters: finished and ongoing work first, upcoming work last.
 const PROJECTS = [
   {
-    title: 'BioKeg', kind: 'Metabolic pathway finder', when: 'Sep 2025 – Present', status: 'Ongoing', img: 'img/tile-biokeg.webp',
-    text: ['Name a substrate and a product, such as glucose and pyruvate, and BioKeg finds the KEGG pathway that connects them, with every reaction and enzyme in order.',
-      'It maps user-supplied genes and enzymes to metabolic networks through standard KEGG identifiers, and opens the 3D structure of a chosen protein.'],
-    tech: ['Python', 'KEGG API', 'REST APIs', 'Git', 'GitHub'],
-    links: [['View the code', 'https://github.com/Avi-199LH/omics-structure-platform']],
-    shots: [['img/biokeg-route.webp', 'BioKeg listing the steps of glycolysis from glucose to pyruvate'], ['img/biokeg-crossing.webp', 'BioKeg showing a route that crosses from glycolysis into the citric acid cycle']]
+    title: 'BioKeg', kind: 'Metabolic pathway finder', when: 'Sep 2025 – Present', status: 'Live', img: 'img/tile-biokeg.webp',
+    text: ['Name a substrate and a product, such as glucose and pyruvate, and BioKeg finds the KEGG pathway that connects them, with every reaction and enzyme in order, the genes this organism uses for each one, and the ATP and NADH the route costs or yields.',
+      'Nothing in it is predicted. Every step is a reaction KEGG records, and the page says so. Where a route runs against the direction KEGG writes, or crosses from one pathway into another, it tells you rather than quietly smoothing it over.',
+      'The interface is published on GitHub Pages and the analysis server runs as a container, because KEGG sends no CORS headers and a browser is not allowed to call it directly. The first search after a quiet spell waits about a minute while the free server wakes up.'],
+    tech: ['Python', 'FastAPI', 'React', 'TypeScript', 'Tailwind', 'KEGG API', 'UniProt', 'PDB', 'Docker', 'GitHub Actions'],
+    links: [['Open the site', 'https://avi-199lh.github.io/omics-structure-platform/'], ['View the code', 'https://github.com/Avi-199LH/omics-structure-platform']],
+    shots: [['img/biokeg-route.webp', 'BioKeg listing the nine steps of glycolysis from glucose to pyruvate, with the enzyme and human genes for each'], ['img/biokeg-crossing.webp', 'BioKeg showing a route that crosses from glycolysis into the citric acid cycle, handing over at phosphoenolpyruvate']]
   },
   {
     title: 'GroCrop', kind: 'Crop diagnostics for farmers', when: 'Dec 2025', status: 'Smart India Hackathon 2025', img: 'img/tile-grocrop.webp',
